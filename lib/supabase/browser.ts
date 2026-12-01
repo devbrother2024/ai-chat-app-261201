@@ -13,6 +13,13 @@ export function getSupabase() {
     throw new Error("Supabase 환경 변수가 없습니다.");
   }
 
-  client = createClient<Database>(url, key);
+  client = createClient<Database>(url, key, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      flowType: "pkce",
+    },
+  });
   return client;
 }

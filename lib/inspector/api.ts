@@ -4,24 +4,31 @@ import type {
   ResourceContent,
   SessionSnapshot,
 } from "@/lib/inspector/types";
+import { authHeaders } from "@/lib/supabase/auth-fetch";
 
 export async function createMcpSession(server: InspectorServer) {
   const response = await fetch("/api/mcp/sessions", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await authHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(server),
   });
   return readJson<SessionSnapshot>(response);
 }
 
 export async function loadMcpSession(sessionId: string) {
-  const response = await fetch(`/api/mcp/sessions/${sessionId}`, { method: "POST" });
+  const response = await fetch(`/api/mcp/sessions/${sessionId}`, {
+    method: "POST",
+    headers: await authHeaders(),
+  });
   if (response.status === 404) return null;
   return readJson<SessionSnapshot>(response);
 }
 
 export async function deleteMcpSession(sessionId: string) {
-  const response = await fetch(`/api/mcp/sessions/${sessionId}`, { method: "DELETE" });
+  const response = await fetch(`/api/mcp/sessions/${sessionId}`, {
+    method: "DELETE",
+    headers: await authHeaders(),
+  });
   if (response.status === 204) return;
   await readJson<never>(response);
 }
@@ -29,7 +36,7 @@ export async function deleteMcpSession(sessionId: string) {
 export async function callMcpTool(sessionId: string, name: string, args: Record<string, unknown>) {
   const response = await fetch(`/api/mcp/sessions/${sessionId}/tools`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await authHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ name, arguments: args }),
   });
   return readJson<unknown>(response);
@@ -38,7 +45,7 @@ export async function callMcpTool(sessionId: string, name: string, args: Record<
 export async function readMcpResource(sessionId: string, uri: string) {
   const response = await fetch(`/api/mcp/sessions/${sessionId}/resources`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await authHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ uri }),
   });
   const result = await readJson<{ contents?: unknown }>(response);
@@ -48,7 +55,7 @@ export async function readMcpResource(sessionId: string, uri: string) {
 export async function getMcpPrompt(sessionId: string, name: string, args: Record<string, string>) {
   const response = await fetch(`/api/mcp/sessions/${sessionId}/prompts`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await authHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ name, arguments: args }),
   });
   const result = await readJson<{ messages?: unknown }>(response);

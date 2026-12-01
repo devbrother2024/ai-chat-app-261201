@@ -43,6 +43,11 @@ registerInspectorStore({
     memory = { ...memory, storageError: error };
     emit();
   },
+  reset: () => {
+    memory = null;
+    restorePromise = null;
+    emit();
+  },
 });
 
 export function subscribe(listener: () => void) {

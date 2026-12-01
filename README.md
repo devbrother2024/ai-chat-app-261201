@@ -1,17 +1,13 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+채팅은 이메일 회원가입과 메일 확인 후 로그인해야 합니다. Supabase Dashboard에서 Email Confirm을 켜고 Anonymous는 끄며, Redirect URL에 `http://localhost:3000/**`와 `http://localhost:3001/**`를 넣으세요.
+
 ## Getting Started
 
-First, run the development server:
+패키지 매니저는 pnpm이다.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
 pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.

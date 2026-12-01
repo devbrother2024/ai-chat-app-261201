@@ -9,6 +9,7 @@ import { ConfigDialog } from "@/components/inspector/config-dialog";
 import { ConnectionPanel } from "@/components/inspector/connection-panel";
 import { ServerSidebar } from "@/components/inspector/server-sidebar";
 import { useInspector } from "@/components/inspector/use-inspector";
+import { UserMenu } from "@/components/auth/user-menu";
 import { RainbowToggle } from "@/components/chat/rainbow-toggle";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -130,12 +131,13 @@ export function InspectorScreen() {
             </Button>
             <RainbowToggle />
             <ThemeToggle />
+            <UserMenu />
           </div>
         </header>
 
         <p className="app-chrome shrink-0 border-b bg-muted/50 px-4 py-2 text-xs text-muted-foreground">
-          서버 설정과 연결 정보는 이 브라우저의 익명 계정으로 Supabase에 저장됩니다. 사이트 데이터를 지우면 다시 열 수
-          없습니다. 환경 변수, 헤더, 토큰 같은 비밀 값도 남으니 공유 기기에서는 주의하세요.
+          서버 설정과 연결 정보는 로그인한 계정으로 Supabase에 저장됩니다. 환경 변수, 헤더, 토큰 같은 비밀 값도 남으니
+          공유 기기에서는 주의하세요.
         </p>
         {storageError ? <p className="shrink-0 border-b px-4 py-2 text-xs text-destructive">{storageError}</p> : null}
 

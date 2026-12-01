@@ -24,6 +24,7 @@ import {
 } from "@/lib/chat/storage";
 import type { ChatMessage, ChatToolCall } from "@/lib/chat/types";
 import { connectedSessionIds, restoreSessions } from "@/lib/inspector/store";
+import { authHeaders } from "@/lib/supabase/auth-fetch";
 
 type ChatStatus = "idle" | "waiting" | "streaming";
 
@@ -133,10 +134,10 @@ export function useChat() {
 
       const response = await fetch("/api/chat/stream", {
         method: "POST",
-        headers: {
+        headers: await authHeaders({
           "Content-Type": "application/json",
           Accept: "text/event-stream",
-        },
+        }),
         body: JSON.stringify({
           messages: requestHistory,
           sessionIds: connectedSessionIds(),

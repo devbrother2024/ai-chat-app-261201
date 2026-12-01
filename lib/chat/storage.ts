@@ -36,6 +36,11 @@ registerChatStore({
     snapshot = toSnapshot(library, error, true);
     emit();
   },
+  reset: () => {
+    library = null;
+    snapshot = SERVER_SNAPSHOT;
+    emit();
+  },
 });
 
 export function subscribe(listener: () => void) {

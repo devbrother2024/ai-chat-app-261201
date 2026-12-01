@@ -1,10 +1,9 @@
 import { clearLegacyChatKeys, readLegacyChatLibrary } from "@/lib/chat/legacy";
-import { mockChatLibrary } from "@/lib/chat/mock";
 import type { ChatLibrary } from "@/lib/chat/types";
-import { cloneState, DEFAULT_INSPECTOR_STATE, readLegacyInspectorDisk, clearLegacyInspectorDisk } from "@/lib/inspector/storage";
+import { clearLegacyInspectorDisk, readLegacyInspectorDisk } from "@/lib/inspector/storage";
 import type { InspectorDiskState } from "@/lib/inspector/storage";
 import { loadAppData, saveAppData } from "@/lib/supabase/remote";
-import { ensureUserId } from "@/lib/supabase/session";
+import { requireUserId } from "@/lib/supabase/session";
 
 const DEBOUNCE_MS = 400;
 const SAVE_ERROR = "데이터를 저장하지 못했습니다.";
@@ -13,12 +12,14 @@ type ChatStore = {
   apply: (library: ChatLibrary, error: string | null) => void;
   get: () => ChatLibrary | null;
   setError: (error: string | null) => void;
+  reset: () => void;
 };
 
 type InspectorStore = {
   apply: (state: InspectorDiskState, error: string | null) => void;
   get: () => InspectorDiskState | null;
   setError: (error: string | null) => void;
+  reset: () => void;
 };
 
 type PersistFlags = {
@@ -59,6 +60,15 @@ export async function ensureHydrated() {
   await Promise.all([import("@/lib/chat/storage"), import("@/lib/inspector/store")]);
   hydratePromise ??= hydrate();
   return hydratePromise;
+}
+
+export function handleAuthEvent(event: "SIGNED_IN" | "SIGNED_OUT") {
+  if (event === "SIGNED_OUT") {
+    resetHydration();
+    return;
+  }
+  resetHydration();
+  void ensureHydrated();
 }
 
 export function schedulePersist(
@@ -103,21 +113,31 @@ export function flushPersist() {
   return flushing;
 }
 
+function resetHydration() {
+  if (persistTimer) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+  }
+  hydrated = false;
+  hydratePromise = null;
+  flags = emptyFlags();
+  chatStore?.reset();
+  inspectorStore?.reset();
+}
+
 async function hydrate() {
   try {
-    const userId = await ensureUserId();
+    const userId = await requireUserId();
     const remote = await loadAppData(userId);
     const legacyChat = readLegacyChatLibrary();
     const legacyInspector = readLegacyInspectorDisk();
 
-    const chat = remote.chat ?? legacyChat ?? mockChatLibrary();
+    const chat = remote.chat ?? legacyChat ?? emptyChat();
     const inspector = remote.inspector
       ? remote.inspector
       : !remote.initialized && legacyInspector
         ? legacyInspector
-        : remote.initialized
-          ? emptyInspector()
-          : cloneState(DEFAULT_INSPECTOR_STATE);
+        : emptyInspector();
 
     chatStore?.apply(chat, null);
     inspectorStore?.apply(inspector, null);
@@ -156,7 +176,7 @@ async function runFlush() {
   if (!chat && !inspector) return;
 
   try {
-    const userId = await ensureUserId();
+    const userId = await requireUserId();
     await saveAppData(userId, {
       chat,
       inspector,
@@ -183,7 +203,15 @@ function listenForUnload() {
 }
 
 function emptyChat(): ChatLibrary {
-  return mockChatLibrary();
+  const now = new Date().toISOString();
+  const room = {
+    id: crypto.randomUUID(),
+    title: "새 대화",
+    createdAt: now,
+    updatedAt: now,
+    messages: [],
+  };
+  return { activeId: room.id, rooms: [room] };
 }
 
 function emptyInspector(): InspectorDiskState {
@@ -206,8 +234,5 @@ function mergeFlags(left: PersistFlags, right: PersistFlags): PersistFlags {
 
 function toHydrateError(error: unknown) {
   const message = error instanceof Error ? error.message : "";
-  if (/anonymous/i.test(message)) {
-    return "익명 로그인이 꺼져 있습니다. Supabase Dashboard → Authentication → Providers에서 Anonymous sign-ins를 켜세요.";
-  }
   return message || "데이터를 불러오지 못했습니다.";
 }

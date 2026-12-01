@@ -3,8 +3,11 @@ import { ApiError, GoogleGenAI } from "@google/genai";
 import { chatError, mapStatusToChatError, toChatErrorBody, type ChatErrorBody } from "@/lib/chat/errors";
 import { parseChatRequest } from "@/lib/chat/messages";
 import { runChatTurn } from "@/lib/chat/run-turn";
+import { getRequestUser, unauthorizedResponse } from "@/lib/supabase/require-user";
 
 export async function POST(request: Request) {
+  if (!(await getRequestUser(request))) return unauthorizedResponse();
+
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   const model = (process.env.GEMINI_MODEL || process.env.LLM_MODEL)?.trim();
 

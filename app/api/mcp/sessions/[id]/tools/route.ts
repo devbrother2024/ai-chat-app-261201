@@ -2,8 +2,10 @@ import { jsonError, mcpError } from "@/lib/mcp/errors";
 import { mcpResponse } from "@/lib/mcp/http";
 import { parseToolCall } from "@/lib/mcp/parse";
 import { sessionClient } from "@/lib/mcp/session";
+import { getRequestUser, unauthorizedResponse } from "@/lib/supabase/require-user";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!(await getRequestUser(request))) return unauthorizedResponse();
   const { id } = await params;
   let body: unknown;
   try {

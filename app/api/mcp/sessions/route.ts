@@ -2,8 +2,11 @@ import { jsonError, mcpError } from "@/lib/mcp/errors";
 import { mcpResponse } from "@/lib/mcp/http";
 import { parseConnectBody } from "@/lib/mcp/parse";
 import { openSession } from "@/lib/mcp/session";
+import { getRequestUser, unauthorizedResponse } from "@/lib/supabase/require-user";
 
 export async function POST(request: Request) {
+  if (!(await getRequestUser(request))) return unauthorizedResponse();
+
   let body: unknown;
   try {
     body = await request.json();

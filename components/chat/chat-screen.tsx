@@ -4,6 +4,7 @@ import { Cable, LoaderCircle, PanelLeft, RotateCcw, Send, Square } from "lucide-
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
+import { UserMenu } from "@/components/auth/user-menu";
 import { ChatSidebar } from "@/components/chat/chat-sidebar";
 import { MarkdownMessage } from "@/components/chat/markdown-message";
 import { RainbowToggle } from "@/components/chat/rainbow-toggle";
@@ -165,12 +166,12 @@ export function ChatScreen({ model }: ChatScreenProps) {
           </Link>
           <RainbowToggle />
           <ThemeToggle />
+          <UserMenu />
         </div>
       </header>
 
       <p className="app-chrome shrink-0 border-b bg-muted/50 px-4 py-2 text-xs text-muted-foreground">
-        대화는 이 브라우저의 익명 계정으로 Supabase에 저장됩니다. 사이트 데이터를 지우면 다시 열 수 없습니다.
-        API 키나 비밀번호 같은 민감 정보는 입력하지 마세요.
+        대화는 로그인한 계정으로 Supabase에 저장됩니다. API 키나 비밀번호 같은 민감 정보는 입력하지 마세요.
       </p>
 
       <main className="min-h-0 flex-1 overflow-y-auto">
