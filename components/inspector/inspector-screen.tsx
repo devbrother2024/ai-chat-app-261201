@@ -9,6 +9,7 @@ import { ConfigDialog } from "@/components/inspector/config-dialog";
 import { ConnectionPanel } from "@/components/inspector/connection-panel";
 import { ServerSidebar } from "@/components/inspector/server-sidebar";
 import { useInspector } from "@/components/inspector/use-inspector";
+import { RainbowToggle } from "@/components/chat/rainbow-toggle";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { callMcpTool, getMcpPrompt, readMcpResource } from "@/lib/inspector/api";
@@ -55,7 +56,7 @@ export function InspectorScreen() {
   }
 
   return (
-    <div className="flex h-dvh min-h-0 bg-background">
+    <div className="app-shell flex h-dvh min-h-0 bg-background">
       <aside className={cn("hidden w-72 shrink-0 border-r md:flex md:flex-col", sidebarCollapsed && "md:hidden")}>
         <ServerSidebar
           servers={servers}
@@ -74,7 +75,7 @@ export function InspectorScreen() {
             className="absolute inset-0 bg-foreground/20"
             onClick={() => setNavOpen(false)}
           />
-          <aside className="relative h-full w-72 max-w-[80%] border-r bg-background">
+          <aside className="relative h-full w-72 max-w-[80%] border-r">
             <ServerSidebar
               servers={servers}
               activeId={activeId}
@@ -87,7 +88,7 @@ export function InspectorScreen() {
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex shrink-0 items-center gap-2 border-b px-3 py-3 md:px-4">
+        <header className="app-chrome flex shrink-0 items-center gap-2 border-b bg-background px-3 py-3 md:px-4">
           <Button
             type="button"
             variant="ghost"
@@ -127,11 +128,12 @@ export function InspectorScreen() {
               <Download />
               <span className="hidden sm:inline">내보내기</span>
             </Button>
+            <RainbowToggle />
             <ThemeToggle />
           </div>
         </header>
 
-        <p className="shrink-0 border-b bg-muted/50 px-4 py-2 text-xs text-muted-foreground">
+        <p className="app-chrome shrink-0 border-b bg-muted/50 px-4 py-2 text-xs text-muted-foreground">
           서버 설정과 연결 정보는 이 브라우저의 익명 계정으로 Supabase에 저장됩니다. 사이트 데이터를 지우면 다시 열 수
           없습니다. 환경 변수, 헤더, 토큰 같은 비밀 값도 남으니 공유 기기에서는 주의하세요.
         </p>

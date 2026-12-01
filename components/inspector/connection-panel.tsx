@@ -45,7 +45,7 @@ export function ConnectionPanel({
   const identityLabel = [identity?.name, identity?.version].filter(Boolean).join(" ");
 
   return (
-    <div className="shrink-0 border-b">
+    <div className="app-chrome shrink-0 border-b">
       <div className="flex flex-wrap items-center gap-2 px-4 py-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

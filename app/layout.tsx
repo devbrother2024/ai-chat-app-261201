@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+import { RainbowLayer } from "@/components/theme/rainbow-layer";
 import { themeInitScript } from "@/lib/theme";
 
 const geistSans = Geist({
@@ -29,7 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="h-full overflow-hidden">{children}</body>
+      <body className="relative z-0 h-full overflow-hidden">
+        <RainbowLayer />
+        <div className="relative z-10 h-full">{children}</div>
+      </body>
     </html>
   );
 }

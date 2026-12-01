@@ -17,7 +17,7 @@ type ServerSidebarProps = {
 
 export function ServerSidebar({ servers, activeId, onSelect, onAdd, onCollapse }: ServerSidebarProps) {
   return (
-    <div className="flex h-full min-h-0 flex-col bg-muted/30">
+    <div className="app-chrome flex h-full min-h-0 flex-col bg-muted/30">
       <div className="flex items-center justify-between gap-2 px-3 py-3">
         <h2 className="text-sm font-medium">서버</h2>
         <div className="flex items-center gap-1">

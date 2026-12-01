@@ -24,7 +24,7 @@ export function CapabilityWorkspace({
 }: CapabilityWorkspaceProps) {
   return (
     <Tabs defaultValue="tools" className="min-h-0 flex-1 gap-0 overflow-hidden">
-      <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2">
+      <div className="app-chrome flex flex-wrap items-center gap-2 border-b px-4 py-2">
         <TabsList>
           <TabsTrigger value="tools">
             <Wrench />
